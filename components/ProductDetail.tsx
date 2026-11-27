@@ -14,9 +14,15 @@ import { CloseIcon, MinusIcon, PlusIcon } from "./icons";
 import { SizeTable } from "./SizeTable";
 import { Tag } from "./Tag";
 
-const ACCORDIONS = [
-  { title: "Descripción", body: "[DESCRIPCIÓN DEL PRODUCTO]" },
-  { title: "Materiales y cuidado", body: "[MATERIALES Y INSTRUCCIONES DE LAVADO]" },
+/** Descripción por categoría. Si falta, queda el placeholder (si una categoría no tiene texto). */
+const DESCRIPTIONS: Partial<Record<Product["category"], string>> = {
+  remeras: "Remeras 100% de algodón con corte regular, estampa en DTF y letras cosidas en lienzo de algodón.",
+  pantalones: "Bermuda 3/4 de algodón rústico en color negra.",
+};
+
+const accordionsFor = (category: Product["category"]) => [
+  { title: "Descripción", body: DESCRIPTIONS[category] ?? "[DESCRIPCIÓN DEL PRODUCTO]" },
+  { title: "Cuidados", body: "Lavar con agua fría. Usar jabón suave. Secar a la sombra. Planchar a temperatura baja." },
   { title: "Envíos y cambios", body: `Envíos a toda Argentina a través de Correo Argentino. Despachamos en ${POLICY.dispatchDays} días hábiles y la entrega demora ${POLICY.deliveryDays} días hábiles según el destino. Cambios de talle o color dentro de los ${POLICY.exchangeDays} días.` },
 ];
 
@@ -140,7 +146,7 @@ export function ProductDetail({ product }: { product: Product }) {
         )}
 
         <div className="mt-10 border-t border-line">
-          {ACCORDIONS.map((a, i) => (
+          {accordionsFor(product.category).map((a, i) => (
             <details key={a.title} open={i === 0} className="group border-b border-line">
               <summary className="label flex cursor-pointer list-none items-center justify-between py-5 font-bold [&::-webkit-details-marker]:hidden">
                 {a.title}
