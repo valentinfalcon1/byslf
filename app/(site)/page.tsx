@@ -15,16 +15,16 @@ import { TeaserGrid } from "@/components/TeaserGrid";
 import { CATEGORIES, getProducts } from "@/data/products";
 import { DROP_DATE, LAUNCHED, LAUNCH_LABEL, PREVIEW, SHOP_VISIBLE } from "@/lib/site";
 
-// El lookbook se ve siempre, tambiÃ©n con la tienda cerrada: muestra el estilo de la marca.
+// El lookbook se ve siempre, también con la tienda cerrada: muestra el estilo de la marca.
 const LOOK = [
-  { src: "poster-subte", alt: "Afiche con el logo BYSLF repetido, en una estaciÃ³n de subte con bancos azules", box: "aspect-[10/7]" },
+  { src: "poster-subte", alt: "Afiche con el logo BYSLF repetido, en una estación de subte con bancos azules", box: "aspect-[10/7]" },
   { src: "create-more", alt: "Las palabras CREATE MORE en letras negras, desenfocadas, sobre fondo claro", box: "aspect-[5/6]" },
 ];
 
 // Primer vistazo: remera negra, remera gris topo y bermuda (versiones borrosas, ver scripts/make-teaser-images.mjs).
 const AVANCE = ["/img/avance/01.jpg", "/img/avance/02.jpg", "/img/avance/03.jpg"];
 
-/** Retraso de la animaciÃ³n de entrada (CSS puro, funciona sin JavaScript). */
+/** Retraso de la animación de entrada (CSS puro, funciona sin JavaScript). */
 const delay = (s: number) => ({ "--d": `${s}s` }) as CSSProperties;
 
 export default async function Home() {
@@ -40,7 +40,7 @@ export default async function Home() {
         <div className="hero-glow" aria-hidden="true" />
         <div className="container-x relative flex flex-col items-center pb-10 pt-14 text-center md:pt-20">
           <p className="rise label font-bold text-star" style={delay(0.05)}>
-            <span aria-hidden="true">â—</span> Drop 001 â€” {LAUNCHED ? "Disponible ahora" : "PrÃ³ximamente"}
+            <span aria-hidden="true">●</span> Drop 001 — {LAUNCHED ? "Disponible ahora" : "Próximamente"}
           </p>
           <div className="pop mt-4 w-full max-w-[560px]" style={delay(0.2)}>
             <Logo variant="primary" priority className="floaty w-full" />
@@ -58,18 +58,18 @@ export default async function Home() {
           <div className="rise label mt-12 flex items-center gap-6 text-star" style={delay(0.85)}>
             <span>EST. 2026</span>
             <GlobeIcon aria-hidden="true" />
-            <span>CÃ³rdoba / ARG</span>
+            <span>Córdoba / ARG</span>
           </div>
         </div>
       </Spotlight>
 
       <Marquee />
 
-      {/* PresentaciÃ³n (mientras la tienda no estÃ© abierta): fecha y hora del lanzamiento + las 3 prendas, borrosas y en una sola fila. */}
+      {/* Primer vistazo (solo con la tienda cerrada): fecha y hora del lanzamiento + las 3 prendas, borrosas y en una sola fila. */}
       {!SHOP_VISIBLE && (
         <section id="avance" className="container-x py-12 text-center md:py-16">
           <Reveal>
-            <p className="label font-bold text-star">PresentaciÃ³n</p>
+            <p className="label font-bold text-star">Presentación</p>
             <h2 className="display mt-3 text-5xl md:text-7xl">{LAUNCH_LABEL}</h2>
           </Reveal>
           <div className="mx-auto mt-8 grid max-w-3xl grid-cols-3 gap-3 md:gap-6">
@@ -103,7 +103,7 @@ export default async function Home() {
             ))}
           </div>
         ) : PREVIEW ? (
-          /* PresentaciÃ³n: se ve la prenda pero el precio sigue oculto y no hay enlaces (no se entra a la tienda ni al detalle). */
+          /* Presentación: se ve la prenda pero el precio sigue oculto y no hay enlaces (no se entra a la tienda ni al detalle). */
           <div className="mx-auto grid max-w-sm grid-cols-1 gap-6 sm:max-w-none sm:grid-cols-3 md:gap-8">
             {latest.map((p, i) => (
               <Reveal key={p.id} delay={i * 90}>
