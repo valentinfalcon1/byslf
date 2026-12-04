@@ -13,10 +13,10 @@ export const TRANSFER_RESERVE_MINUTES = 24 * 60;
 
 /** Datos de la cuenta a la que transfiere el cliente. Completalos antes de lanzar. */
 export const TRANSFER_ACCOUNT = {
-  holder: "[TITULAR DE LA CUENTA]",
-  bank: "[BANCO O BILLETERA]",
-  cbu: "[CBU / CVU]",
-  alias: "[ALIAS]",
+  holder: "Valentin Falcon Pfister",
+  bank: "Naranja X",
+  cbu: "4530000800015827207280",
+  alias: "valfal1",
 };
 
 /** Usuario de Instagram (sin @) al que el cliente manda el comprobante. */

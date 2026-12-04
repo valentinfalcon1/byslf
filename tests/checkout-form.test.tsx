@@ -313,7 +313,7 @@ describe("pago por transferencia", () => {
     await reserve();
     expect(screen.getByText(/Transferí exactamente/i).textContent).toMatch(/4\.500/);
     expect(screen.getAllByText("BYSLF-11111111").length).toBeGreaterThan(0);
-    expect(screen.getByText("[ALIAS]")).toBeTruthy();
+    expect(screen.getByText("valfal1")).toBeTruthy();
     expect(JSON.parse(localStorage.getItem("byslf-cart") ?? "[]")).toHaveLength(2);
     expect(fetchMock).toHaveBeenCalledTimes(1); // los datos de envío todavía NO salieron hacia el mail
   });
