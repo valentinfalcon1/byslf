@@ -6,11 +6,11 @@
 insert into stock (slug, color, size, qty) values
   -- producto-01 · Byslf patch negra (remera)
   ('producto-01', 'Negro',     'S',  6),
-  ('producto-01', 'Negro',     'M', 16),
+  ('producto-01', 'Negro',     'M', 15),
   ('producto-01', 'Negro',     'L',  8),
   -- producto-02 · Byslf patch gris topo (remera)
   ('producto-02', 'Gris topo', 'S',  6),
-  ('producto-02', 'Gris topo', 'M', 16),
+  ('producto-02', 'Gris topo', 'M', 15),
   ('producto-02', 'Gris topo', 'L',  8),
   -- producto-03 · Bermuda ID negra
   ('producto-03', 'Negro',     'S',  5),
@@ -21,4 +21,4 @@ on conflict (slug, color, size) do update set qty = excluded.qty;
 -- Para sacar el stock de PRUEBA (producto-01 con 3 unidades) no hace falta borrar nada: este script lo pisa.
 -- Verificar:
 -- select slug, color, size, qty from stock order by slug, color, size;
--- Total esperado: 6+16+8 + 6+16+8 + 5+8+7 = 80 unidades.
+-- Total esperado: 6+15+8 + 6+15+8 + 5+8+7 = 78 unidades.

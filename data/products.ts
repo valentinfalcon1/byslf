@@ -39,7 +39,7 @@ const GRIS_TOPO: Color[] = [{ name: "Gris topo", hex: "#3e3a3b" }]; // tomado de
 const img = (name: string) => `/img/products/${name}.jpg`;
 
 export const products: Product[] = [
-  { id: "p01", slug: "producto-01", name: "Byslf patch negra", category: "remeras", price: 100, tag: "Drop 001", colors: NEGRO, sizes: SIZES, images: [img("byslf-patch-negra")] },
+  { id: "p01", slug: "producto-01", name: "Byslf patch negra", category: "remeras", price: 55000, tag: "Drop 001", colors: NEGRO, sizes: SIZES, images: [img("byslf-patch-negra")] },
   { id: "p02", slug: "producto-02", name: "Byslf patch gris topo", category: "remeras", price: 55000, tag: "Drop 001", colors: GRIS_TOPO, sizes: SIZES, images: [img("byslf-patch-gris-topo")] },
   { id: "p03", slug: "producto-03", name: "Bermuda ID negra", category: "pantalones", price: 62000, tag: "Drop 001", colors: NEGRO, sizes: SIZES, images: [img("bermuda-id-negra")] },
 ];
