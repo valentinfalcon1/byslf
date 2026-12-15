@@ -12,8 +12,8 @@ export type DeliveryMethod = "delivery" | "branch" | "pickup";
  */
 export const homeDeliveryEnabled = () => process.env.NEXT_PUBLIC_HOME_DELIVERY === "true";
 
-/** Envío gratis cuando el subtotal de los productos supera este monto (en pesos). */
-export const FREE_SHIPPING_OVER = 100_000;
+/** Envío gratis llevando esta cantidad de prendas (unidades en total) o más. */
+export const FREE_SHIPPING_MIN_ITEMS = 2;
 
 
 /** Códigos postales de la ciudad de Córdoba (capital). ⚠ Verificalos con el correo antes de lanzar: de esto depende qué envíos son gratis. */
@@ -43,7 +43,7 @@ export const RATES: Record<Zone, number | null> = {
 
 /**
  * Tarifas de envío A SUCURSAL de Correo Argentino, por zona (suele ser más barato que a domicilio). `null` = [A DEFINIR].
- * Acá no hay "capital gratis": a sucursal solo es gratis si la compra supera FREE_SHIPPING_OVER o si cargás 0 en la zona.
+ * Acá no hay "capital gratis": a sucursal solo es gratis si la compra llega a FREE_SHIPPING_MIN_ITEMS prendas o si cargás 0 en la zona.
  */
 export const BRANCH_RATES: Record<Zone, number | null> = {
   capital: 6800,
@@ -81,10 +81,10 @@ export type ShippingQuote =
   | { ok: true; cost: number; free: "pickup" | "threshold" | "zone" | null }
   | { ok: false; reason: "no_province" | "no_zip" | "no_rate" };
 
-/** `subtotal` = suma de los productos, sin envío. `rates` solo se cambia en las pruebas. */
-export function quoteShipping(method: DeliveryMethod, province: string, zip: string, subtotal: number, rates?: Record<Zone, number | null>): ShippingQuote {
+/** `subtotal` = suma de los productos, sin envío. `items` = cantidad de prendas (unidades). `rates` solo se cambia en las pruebas. */
+export function quoteShipping(method: DeliveryMethod, province: string, zip: string, subtotal: number, rates?: Record<Zone, number | null>, items = 1): ShippingQuote {
   if (method === "pickup") return { ok: true, cost: 0, free: "pickup" };
-  if (subtotal > FREE_SHIPPING_OVER) return { ok: true, cost: 0, free: "threshold" };
+  if (items >= FREE_SHIPPING_MIN_ITEMS) return { ok: true, cost: 0, free: "threshold" };
   const branch = method === "branch";
   // A sucursal no se pide código postal: la zona sale de la provincia (en Córdoba, "resto de la provincia").
   const zone = zoneOf(province, branch ? "" : zip);

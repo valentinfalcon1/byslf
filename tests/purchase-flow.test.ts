@@ -283,7 +283,7 @@ describe("stock", () => {
       expect(await orders()).toHaveLength(0);
     });
 
-    it("a sucursal, sobre $100.000: se vende gratis y el mail trae la sucursal, la provincia y el celular", async () => {
+    it("a sucursal, llevando 2 prendas o más: se vende gratis y el mail trae la sucursal, la provincia y el celular", async () => {
       await pg.exec("update stock set qty = 500 where size = 'L'");
       const res = await buy({ items: lines(11), shipping: BRANCH });
       expect(res.status).toBe(200);
@@ -297,7 +297,7 @@ describe("stock", () => {
       expect(text).not.toContain("ENVÍO A DOMICILIO");
     });
 
-    it("supera los $100.000: envío gratis aunque la zona no tenga tarifa", async () => {
+    it("llevando 2 prendas o más: envío gratis aunque la zona no tenga tarifa", async () => {
       await pg.exec("update stock set qty = 500 where size = 'L'");
       const res = await buy({ items: lines(11), shipping: FAR }); // 11 x 10 x $1000 = $110.000
       expect(res.status).toBe(200);

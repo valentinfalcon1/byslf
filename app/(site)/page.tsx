@@ -23,6 +23,14 @@ const LOOK = [
   { src: "create-more", alt: "Las palabras CREATE MORE en letras negras, desenfocadas, sobre fondo claro", box: "aspect-[5/6]" },
 ];
 
+// Fotos del lookbook con la bermuda (vertical 3:4), en una fila de cuatro.
+const LOOK_BERMUDA = [
+  { src: "bermuda-01", alt: "Modelo con campera deportiva celeste y bermuda negra BYSLF, de pie frente a un portón celeste" },
+  { src: "bermuda-02", alt: "Modelo de perfil con campera deportiva celeste y la bermuda negra BYSLF" },
+  { src: "bermuda-03", alt: "Modelo de frente, con campera celeste, bermuda negra BYSLF y medias blancas" },
+  { src: "bermuda-04", alt: "Modelo apoyada en una baranda de escalera, con buzo gris y la bermuda negra BYSLF" },
+];
+
 // Primer vistazo: remera negra, remera gris topo y bermuda (versiones borrosas, ver scripts/make-teaser-images.mjs).
 const AVANCE = ["/img/avance/01.jpg", "/img/avance/02.jpg", "/img/avance/03.jpg"];
 
@@ -129,7 +137,8 @@ export default async function Home() {
       {/* Lookbook */}
       <section id="lookbook" className="container-x py-16 md:py-24">
         <Reveal>
-          <h2 className="display mb-10 text-5xl md:text-7xl">Lookbook</h2>
+          <h2 className="display text-5xl md:text-7xl">Lookbook</h2>
+          <p className="label mb-10 mt-4 max-w-[60ch] text-star">Esta sección está pensada para que veas cómo quedan puestas las prendas.</p>
         </Reveal>
         <div className="grid gap-4 md:grid-cols-[2fr_1fr] md:gap-6">
           {LOOK.map((l, i) => (
@@ -142,6 +151,19 @@ export default async function Home() {
                   sizes="(min-width: 768px) 50vw, 100vw"
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </section>
+
+      {/* Fotos con la bermuda */}
+      <section aria-label="Lookbook: bermuda" className="container-x pb-16 md:pb-24">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-6">
+          {LOOK_BERMUDA.map((l, i) => (
+            <Reveal key={l.src} delay={i * 80}>
+              <div className="relative aspect-[3/4] overflow-hidden rounded-card border border-line bg-surface">
+                <Image src={`/img/look/${l.src}.jpg`} alt={l.alt} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
               </div>
             </Reveal>
           ))}

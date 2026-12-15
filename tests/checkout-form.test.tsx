@@ -32,6 +32,8 @@ afterEach(() => {
 });
 
 const renderForm = () => render(<CartProvider><CheckoutForm /></CartProvider>);
+/** Carrito de UNA sola prenda: con 2 o más el envío es gratis y no se prueba el cobro. */
+const onePiece = () => localStorage.setItem("byslf-cart", JSON.stringify([{ ...CART[0], qty: 1 }]));
 const field = (id: string) => document.getElementById(id) as HTMLInputElement;
 const fill = (data: Record<string, string> = VALID) => {
   for (const [id, value] of Object.entries(data)) fireEvent.change(field(id), { target: { value } });
@@ -236,6 +238,7 @@ describe("costo y método de entrega", () => {
   });
 
   it("sin provincia pide elegirla, y con una provincia con tarifa muestra el costo", () => {
+    onePiece();
     renderForm();
     expect(envio()).toBe("Elegí tu provincia");
     fill({ province: "Salta" });
@@ -244,12 +247,24 @@ describe("costo y método de entrega", () => {
   });
 
   it("en el resto de Córdoba no es gratis, y sin código postal lo pide", () => {
+    onePiece();
     renderForm();
     fill({ province: "Córdoba", zip: "" });
     expect(envio()).toBe("Ingresá tu código postal");
     fill({ zip: "5800" });
     expect(envio()).toBe("[A DEFINIR]");
     expect(screen.getByText(/Todavía no enviamos a tu zona/i)).toBeTruthy();
+  });
+
+  it("llevando 2 prendas o más el envío es gratis, y con 1 se cobra", () => {
+    renderForm(); // el carrito de ejemplo tiene 3 prendas
+    fill({ province: "Salta" });
+    expect(envio()).toBe("Gratis");
+    cleanup();
+    onePiece();
+    renderForm();
+    fill({ province: "Salta" });
+    expect((envio() ?? "").replace(/\s/g, " ")).toBe("$ 7.500");
   });
 
   it("con retiro el envío es gratis en cualquier provincia y se oculta la dirección", () => {
@@ -403,6 +418,7 @@ describe("envío a sucursal de Correo Argentino", () => {
     const { BRANCH_RATES } = await import("@/lib/shippingCost");
     BRANCH_RATES.centro = null; // simula una zona todavía sin tarifa
     try {
+      onePiece();
       renderForm();
       chooseBranch();
       fill({ province: "Santa Fe" });

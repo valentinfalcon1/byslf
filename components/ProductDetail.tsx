@@ -52,6 +52,7 @@ export function ProductDetail({ product }: { product: Product }) {
             fill
             priority
             sizes="(min-width: 1024px) 600px, 100vw"
+            style={active > 0 && product.modelFocus ? { objectPosition: product.modelFocus } : undefined}
             className="object-cover"
           />
           {product.tag && <Tag className="absolute left-4 top-4">{product.tag}</Tag>}
@@ -73,6 +74,7 @@ export function ProductDetail({ product }: { product: Product }) {
           ))}
         </ul>
         )}
+        {product.modelNote && <p className="label mt-4 text-[11px] text-star">{product.modelNote}</p>}
       </div>
 
       {/* Info */}

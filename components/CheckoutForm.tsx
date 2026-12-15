@@ -8,7 +8,7 @@ import { TRANSFER_DISCOUNT_PCT, transferPrice } from "@/lib/transfer";
 import { goTo } from "@/lib/navigate";
 import { EMPTY_SHIPPING, PROVINCES, validateShipping, type Shipping, type ShippingErrors } from "@/lib/shipping";
 import { SOCIAL } from "@/lib/site";
-import { FREE_SHIPPING_OVER, homeDeliveryEnabled, quoteShipping, type DeliveryMethod } from "@/lib/shippingCost";
+import { FREE_SHIPPING_MIN_ITEMS, homeDeliveryEnabled, quoteShipping, type DeliveryMethod } from "@/lib/shippingCost";
 import { Button } from "./Button";
 import { useCart } from "./cart/CartProvider";
 import { ChevronDownIcon } from "./icons";
@@ -49,7 +49,7 @@ export function CheckoutForm() {
   // Con transferencia los productos tienen descuento; el envío gratis por monto se mide sobre lo que realmente se paga.
   const payable = subtotal === null ? null : pay === "transfer" ? items.reduce((n, i) => n + transferPrice(i.price ?? 0) * i.qty, 0) : subtotal;
   const discount = subtotal !== null && payable !== null ? subtotal - payable : 0;
-  const quote = payable === null ? null : quoteShipping(form.method, form.province, form.zip, payable);
+  const quote = payable === null ? null : quoteShipping(form.method, form.province, form.zip, payable, undefined, items.reduce((n, i) => n + i.qty, 0));
   const shippingLabel = !quote ? "[A DEFINIR]" : !quote.ok ? (quote.reason === "no_province" ? "Elegí tu provincia" : quote.reason === "no_zip" ? "Ingresá tu código postal" : "[A DEFINIR]") : quote.cost === 0 ? "Gratis" : formatPrice(quote.cost);
   const noRate = quote?.ok === false && quote.reason === "no_rate";
   const total = payable !== null && quote?.ok ? payable + quote.cost : null;
@@ -155,8 +155,8 @@ export function CheckoutForm() {
         <fieldset className="space-y-3">
           <legend className="display mb-5 text-3xl">Cómo lo recibís</legend>
           {([
-            ["delivery", "Envío a domicilio", `Gratis en Córdoba capital y en compras de más de ${formatPrice(FREE_SHIPPING_OVER)}.`],
-            ["branch", "Envío a sucursal de Correo Argentino", `Lo retirás en la sucursal que elijas. Gratis en compras de más de ${formatPrice(FREE_SHIPPING_OVER)}.`],
+            ["delivery", "Envío a domicilio", `Gratis en Córdoba capital y llevando ${FREE_SHIPPING_MIN_ITEMS} prendas o más.`],
+            ["branch", "Envío a sucursal de Correo Argentino", `Lo retirás en la sucursal que elijas. Gratis llevando ${FREE_SHIPPING_MIN_ITEMS} prendas o más.`],
             ["pickup", "Retiro en Córdoba", "Gratis."],
           ] as const).filter(([value]) => value !== "delivery" || homeDeliveryEnabled()).map(([value, title, hint]) => (
             <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-btn border bg-surface p-4 ${form.method === value ? "border-paper" : "border-line"}`}>
@@ -266,7 +266,7 @@ export function CheckoutForm() {
           <div className="flex justify-between"><dt className="text-star">Envío</dt><dd className="font-bold">{shippingLabel}</dd></div>
           <div className="flex justify-between border-t border-line pt-2"><dt className="text-star">Total</dt><dd className="font-bold">{formatPrice(total)}</dd></div>
         </dl>
-        {noRate && <p className="label mt-3 text-[11px] text-star">Todavía no enviamos a tu zona. Elegí retiro en Córdoba o superá {formatPrice(FREE_SHIPPING_OVER)} en productos para envío gratis.</p>}
+        {noRate && <p className="label mt-3 text-[11px] text-star">Todavía no enviamos a tu zona. Elegí retiro en Córdoba o llevá {FREE_SHIPPING_MIN_ITEMS} prendas o más para envío gratis.</p>}
 
         <div className="mt-6">
           <label htmlFor="terms" className="flex cursor-pointer items-start gap-3 text-star">

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PROVINCES } from "@/lib/shipping";
-import { BRANCH_RATES, CORDOBA_CAPITAL_ZIPS, FREE_SHIPPING_OVER, RATES, quoteShipping, zoneOf, type Zone } from "@/lib/shippingCost";
+import { BRANCH_RATES, CORDOBA_CAPITAL_ZIPS, FREE_SHIPPING_MIN_ITEMS, RATES, quoteShipping, zoneOf, type Zone } from "@/lib/shippingCost";
 
 const PAID: Record<Zone, number | null> = { capital: 0, cordoba: 3000, centro: 4500, interior: 6000, patagonia: 9000 };
 
@@ -54,15 +54,16 @@ describe("quoteShipping", () => {
     expect(quoteShipping("delivery", "Tierra del Fuego", "9410", 5000, PAID)).toEqual({ ok: true, cost: 9000, free: null });
   });
 
-  it("es gratis SOLO si se supera el monto (justo en el monto todavía se cobra)", () => {
-    expect(quoteShipping("delivery", "Salta", "4400", FREE_SHIPPING_OVER, PAID)).toMatchObject({ cost: 6000 });
-    expect(quoteShipping("delivery", "Salta", "4400", FREE_SHIPPING_OVER + 1, PAID)).toEqual({ ok: true, cost: 0, free: "threshold" });
-    expect(FREE_SHIPPING_OVER).toBe(100_000);
+  it("es gratis llevando 2 prendas o más (con 1 todavía se cobra, sin importar el monto)", () => {
+    expect(FREE_SHIPPING_MIN_ITEMS).toBe(2);
+    expect(quoteShipping("delivery", "Salta", "4400", 500_000, PAID, 1)).toMatchObject({ cost: 6000 });
+    expect(quoteShipping("delivery", "Salta", "4400", 5000, PAID, 2)).toEqual({ ok: true, cost: 0, free: "threshold" });
+    expect(quoteShipping("delivery", "Salta", "4400", 5000, PAID, 3)).toEqual({ ok: true, cost: 0, free: "threshold" });
   });
 
-  it("el envío gratis por monto vale aunque la zona no tenga tarifa definida", () => {
-    expect(quoteShipping("delivery", "Salta", "4400", 150_000)).toMatchObject({ ok: true, cost: 0 });
-    expect(quoteShipping("delivery", "Córdoba", "5800", 150_000)).toMatchObject({ ok: true, cost: 0 });
+  it("el envío gratis por cantidad vale aunque la zona no tenga tarifa definida", () => {
+    expect(quoteShipping("delivery", "Salta", "4400", 5000, undefined, 2)).toMatchObject({ ok: true, cost: 0 });
+    expect(quoteShipping("delivery", "Córdoba", "5800", 5000, undefined, 2)).toMatchObject({ ok: true, cost: 0 });
   });
 
   it("sin tarifa definida no se vende con envío a esa zona", () => {
@@ -105,10 +106,10 @@ describe("envío a sucursal", () => {
     expect(quoteShipping("branch", "", "", 5000, BRANCH)).toEqual({ ok: false, reason: "no_province" });
   });
 
-  it("supera los $100.000: gratis aunque no haya tarifa", () => {
+  it("con 2 prendas o más: gratis aunque no haya tarifa; con 1 no se puede enviar", () => {
     const SIN_TARIFA = { ...BRANCH_RATES, interior: null };
-    expect(quoteShipping("branch", "Salta", "", FREE_SHIPPING_OVER + 1, SIN_TARIFA)).toEqual({ ok: true, cost: 0, free: "threshold" });
-    expect(quoteShipping("branch", "Salta", "", FREE_SHIPPING_OVER, SIN_TARIFA)).toEqual({ ok: false, reason: "no_rate" });
+    expect(quoteShipping("branch", "Salta", "", 5000, SIN_TARIFA, 2)).toEqual({ ok: true, cost: 0, free: "threshold" });
+    expect(quoteShipping("branch", "Salta", "", 500_000, SIN_TARIFA, 1)).toEqual({ ok: false, reason: "no_rate" });
   });
 
   it("a sucursal: todo el país tiene su tarifa (Córdoba $6.800)", () => {

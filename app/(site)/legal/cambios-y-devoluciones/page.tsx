@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/LegalPage";
-import { formatPrice } from "@/lib/format";
 import { BUSINESS, POLICY } from "@/lib/legal";
-import { FREE_SHIPPING_OVER } from "@/lib/shippingCost";
+import { FREE_SHIPPING_MIN_ITEMS } from "@/lib/shippingCost";
 import { SOCIAL } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Cambios y devoluciones" };
@@ -55,7 +54,7 @@ export default function Cambios() {
           <li>Despachamos tu pedido dentro de <strong>{POLICY.dispatchDays} días hábiles</strong> desde que se acredita el pago.</li>
           <li>Correo Argentino lo entrega en un plazo estimado de <strong>{POLICY.deliveryDays} días hábiles</strong>, según el destino. Son plazos estimados: dependen del correo.</li>
           <li>Cuando despachamos te enviamos el código de seguimiento.</li>
-          <li>El costo se calcula antes de pagar, según el destino. El envío es gratis en compras de más de {formatPrice(FREE_SHIPPING_OVER)}.</li>
+          <li>El costo se calcula antes de pagar, según el destino. El envío es gratis llevando {FREE_SHIPPING_MIN_ITEMS} prendas o más.</li>
           <li>Tenés que elegir una sucursal correcta y cargar tus datos de contacto completos. Si el pedido vuelve por datos incorrectos, el reenvío corre por tu cuenta.</li>
         </ul>
       </LegalSection>

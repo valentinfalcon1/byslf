@@ -70,7 +70,7 @@ export async function POST(req: Request) {
   const subtotal = items.reduce((n, i) => n + i.unit_price * i.quantity, 0);
 
   // El costo de envío lo calcula SIEMPRE el servidor (método + provincia + subtotal); el navegador no manda ningún monto.
-  const quote = quoteShipping(shipping.method, shipping.province, shipping.zip, subtotal);
+  const quote = quoteShipping(shipping.method, shipping.province, shipping.zip, subtotal, undefined, meta.reduce((n, l) => n + l.qty, 0));
   if (!quote.ok) {
     return json({ error: "Todavía no hacemos envíos a tu zona. Podés elegir retiro en Córdoba o escribirnos.", fields: { [quote.reason === "no_zip" ? "zip" : "province"]: "Sin envío a esta zona por ahora." } }, 422);
   }

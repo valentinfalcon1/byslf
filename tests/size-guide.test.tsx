@@ -31,6 +31,24 @@ describe("guía de talles por producto", () => {
     expect(document.querySelector("table")).toBeNull();
   });
 
+  it("la bermuda muestra la foto con modelos y qué talle usa cada uno", async () => {
+    const p = (await getProducts()).find((x) => x.slug === "producto-03")!;
+    expect(p.images).toHaveLength(2);
+    show(p);
+    expect(screen.getByText("Tomás mide 1.84 y usa talle M. Micaela mide 1.58 y usa talle S.")).toBeTruthy();
+    expect(screen.getAllByRole("button", { name: /Ver imagen/ })).toHaveLength(2);
+  });
+
+  it("las remeras muestran la foto con modelos y sus talles (L y M)", async () => {
+    for (const slug of ["producto-01", "producto-02"]) {
+      const p = (await getProducts()).find((x) => x.slug === slug)!;
+      expect(p.images).toHaveLength(2);
+      show(p);
+      expect(screen.getByText("Tomás mide 1.84 y usa talle L. Micaela mide 1.58 y usa talle M.")).toBeTruthy();
+      cleanup();
+    }
+  });
+
   it("un producto sin imagen de talles sigue con la tabla genérica", async () => {
     const base = (await getProducts())[0];
     show({ ...base, sizeGuide: undefined });

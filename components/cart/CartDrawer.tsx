@@ -88,7 +88,7 @@ export function CartDrawer() {
                 <span className="label text-star">Subtotal</span>
                 <span className="label text-base font-bold">{formatPrice(subtotal)}</span>
               </div>
-              <p className="label text-[11px] text-star">Envío gratis en Córdoba capital, retiro gratis y envío gratis en compras de más de $100.000. El resto se calcula al finalizar la compra.</p>
+              <p className="label text-[11px] text-star">Envío gratis en Córdoba capital, retiro gratis y envío gratis llevando 2 prendas o más. El resto se calcula al finalizar la compra.</p>
               <Button href="/checkout" onClick={close} className="w-full">Finalizar compra</Button>
               <p className="label text-center text-[11px] text-star"><Stars /> pagás de forma segura con Mercado Pago <Stars /></p>
             </div>
