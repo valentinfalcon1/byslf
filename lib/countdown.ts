@@ -39,14 +39,14 @@ export function daysUntil(dropDate: string | null, now: Date = new Date()): numb
   return days < 0 ? null : days; // con año explícito y ya pasada: no se muestra
 }
 
-/** Hora de Córdoba (UTC-3, sin horario de verano) a la que arranca el día del drop: las 00:00. */
-const LAUNCH_OFFSET_MS = 3 * 3_600_000;
+/** Hora (de Córdoba, UTC-3 sin horario de verano) a la que sale el drop. Se cambia acá si se corre el horario. */
+const LAUNCH_HOUR = 19;
+const LAUNCH_OFFSET_MS = (LAUNCH_HOUR + 3) * 3_600_000; // desde la medianoche UTC del día del drop
 
 export type TimeLeft = { days: number; hours: number; minutes: number; seconds: number };
 
 /**
- * Cuenta regresiva para el temporizador, hasta las 00:00 (hora de Córdoba) del día del drop.
- * ⚠ La hora (00:00) es una suposición: si el drop sale a otra hora, se cambia LAUNCH_OFFSET_MS.
+ * Cuenta regresiva para el temporizador, hasta las 19:00 (hora de Córdoba) del día del drop (ver LAUNCH_HOUR).
  * Devuelve ceros una vez llegada la hora; null si la fecha es inválida o ya pasó (con año explícito).
  */
 export function timeLeft(dropDate: string | null, now: Date = new Date()): TimeLeft | null {

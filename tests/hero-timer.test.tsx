@@ -5,7 +5,7 @@ import { HeroTimer } from "@/components/HeroTimer";
 
 beforeEach(() => {
   vi.useFakeTimers();
-  vi.setSystemTime(new Date("2026-12-14T23:58:59Z")); // faltan 3 h 1 min 1 s para las 00:00 del 15.12 en Córdoba
+  vi.setSystemTime(new Date("2026-12-15T18:58:59Z")); // faltan 3 h 1 min 1 s para las 19:00 del 15.12 en Córdoba
 });
 afterEach(() => {
   cleanup();
@@ -36,7 +36,7 @@ describe("temporizador de la portada", () => {
 
   it("los lectores de pantalla leen una frase estable, y el conteo visual queda oculto para ellos", () => {
     const { container } = render(<HeroTimer dropDate="15.12" />);
-    expect(screen.getByText("Falta 1 día")).toBeTruthy(); // el 14/12 a la noche, por calendario falta 1 día
+    expect(screen.getByText("Es hoy")).toBeTruthy(); // el 15/12 por la tarde, el drop es hoy
     expect(container.querySelector('[aria-hidden="true"]')).not.toBeNull();
   });
 

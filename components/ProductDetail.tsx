@@ -163,18 +163,36 @@ export function ProductDetail({ product }: { product: Product }) {
                 <PlusIcon className="group-open:hidden" />
                 <MinusIcon className="hidden group-open:block" />
               </summary>
-              <div className="pb-5"><SizeTable chart={chart} selected={size} /></div>
+              <div className="pb-5"><SizeChartView product={product} chart={chart} selected={size} /></div>
             </details>
           )}
         </div>
       </div>
 
-      {chart && <SizeGuide ref={guide} chart={chart} selected={size} />}
+      {chart && <SizeGuide ref={guide} product={product} chart={chart} selected={size} />}
     </div>
   );
 }
 
-const SizeGuide = forwardRef<HTMLDialogElement, { chart: SizeChart; selected: string | null }>(function SizeGuide({ chart, selected }, ref) {
+/** Tabla de talles: la imagen del producto si la tiene; si no, la tabla genérica. */
+function SizeChartView({ product, chart, selected }: { product: Product; chart: SizeChart; selected: string | null }) {
+  if (!product.sizeGuide) return <SizeTable chart={chart} selected={selected} />;
+  return (
+    <div>
+      <Image
+        src={product.sizeGuide.image}
+        alt={product.sizeGuide.alt}
+        width={1080}
+        height={1080}
+        sizes="(min-width: 640px) 480px, 90vw"
+        className="h-auto w-full rounded-card"
+      />
+      <p className="label mt-3 text-[11px] text-star">Los talles pueden variar 1 o 2 cm.</p>
+    </div>
+  );
+}
+
+const SizeGuide = forwardRef<HTMLDialogElement, { product: Product; chart: SizeChart; selected: string | null }>(function SizeGuide({ product, chart, selected }, ref) {
   return (
     <dialog
       ref={ref}
@@ -190,7 +208,7 @@ const SizeGuide = forwardRef<HTMLDialogElement, { chart: SizeChart; selected: st
             <CloseIcon />
           </button>
         </div>
-        <div className="mt-6"><SizeTable chart={chart} selected={selected} /></div>
+        <div className="mt-6"><SizeChartView product={product} chart={chart} selected={selected} /></div>
       </div>
     </dialog>
   );
