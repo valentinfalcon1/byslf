@@ -182,23 +182,23 @@ test.describe("datos de envío y pago", () => {
     expect(res2?.status()).toBe(404);
   });
 
-  test("envío a sucursal: pide provincia y sucursal (no la dirección) y las manda al servidor", async ({ page }) => {
+  test("envío a sucursal: pide la dirección (para elegir la sucursal más cercana) y la manda al servidor", async ({ page }) => {
     await addProduct(page);
     await page.goto("/checkout");
     await page.getByLabel(/Envío a sucursal/).check();
-    await expect(page.locator("#street")).toHaveCount(0);
-    await expect(page.locator("#branch")).toBeVisible();
+    await expect(page.locator("#street")).toBeVisible();
+    await expect(page.locator("#branch")).toHaveCount(0);
     let body: any = null;
     await page.route("**/api/checkout", async (route) => {
       body = route.request().postDataJSON();
       await route.fulfill({ status: 422, json: { error: "x" } });
     });
-    for (const [id, value] of Object.entries({ name: "Ana", lastname: "Pérez", email: "ana@mail.com", areaCode: "351", phone: "5551234", branch: "Sucursal Rosario Centro" })) await page.locator("#" + id).fill(value);
+    for (const [id, value] of Object.entries({ name: "Ana", lastname: "Pérez", email: "ana@mail.com", areaCode: "351", phone: "5551234", street: "San Martín", number: "123", city: "Rosario", zip: "2000" })) await page.locator("#" + id).fill(value);
     await page.locator("#province").selectOption("Santa Fe");
     await page.getByLabel(/Leí y acepto/).check();
     await page.getByRole("button", { name: "Ir a pagar" }).click();
     await expect.poll(() => body).not.toBeNull();
-    expect(body.shipping).toMatchObject({ method: "branch", province: "Santa Fe", branch: "Sucursal Rosario Centro", areaCode: "351", phone: "5551234" });
+    expect(body.shipping).toMatchObject({ method: "branch", province: "Santa Fe", street: "San Martín", number: "123", city: "Rosario", zip: "2000", areaCode: "351", phone: "5551234" });
   });
 
   test("con el carrito vacío /checkout no muestra el formulario", async ({ page }) => {

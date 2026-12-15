@@ -87,26 +87,26 @@ describe("formatPrice", () => {
 });
 
 describe("envío a sucursal de Correo Argentino", () => {
-  const base = { method: "branch", name: "Ana", lastname: "Pérez", email: "ana@mail.com", areaCode: "351", phone: "5551234", province: "Santa Fe", branch: "Sucursal Rosario Centro" };
+  const base = { method: "branch", name: "Ana", lastname: "Pérez", email: "ana@mail.com", areaCode: "351", phone: "5551234", province: "Santa Fe", street: "San Martín", number: "123", city: "Rosario", zip: "2000" };
 
-  it("pide provincia y sucursal, pero no la dirección ni el código postal", () => {
+  it("pide la dirección completa, no la sucursal", () => {
     const r = validateShipping(base);
     expect(r.ok && r.value.method).toBe("branch");
-    expect(r.ok && r.value.branch).toBe("Sucursal Rosario Centro");
+    expect(r.ok && r.value.street).toBe("San Martín");
   });
 
-  it("sin sucursal o sin provincia no pasa", () => {
-    const r = validateShipping({ ...base, branch: "", province: "" });
+  it("sin dirección no pasa", () => {
+    const r = validateShipping({ ...base, street: "", number: "", city: "", zip: "", province: "" });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["branch", "province"]);
+    if (!r.ok) expect(Object.keys(r.errors).sort()).toEqual(["city", "number", "province", "street", "zip"]);
   });
 
   it("una provincia inventada se rechaza", () => {
     expect(validateShipping({ ...base, province: "Atlantis" }).ok).toBe(false);
   });
 
-  it("la sucursal tiene un largo máximo", () => {
-    expect(validateShipping({ ...base, branch: "x".repeat(121) }).ok).toBe(false);
+  it("un código postal inválido se rechaza", () => {
+    expect(validateShipping({ ...base, zip: "abc" }).ok).toBe(false);
   });
 
   it("a domicilio NO se pide la sucursal", () => {
@@ -129,20 +129,20 @@ describe("envío a domicilio apagado (como en producción)", () => {
     });
   });
 
-  it("sin método, se asume sucursal (y pide la sucursal, no la dirección)", async () => {
+  it("sin método, se asume sucursal (y pide la dirección)", async () => {
     await prod(() => {
       const r = validateShipping({ ...valid, street: "", number: "", city: "", zip: "" });
       expect(r.ok).toBe(false);
       if (!r.ok) {
-        expect(r.errors.branch).toBeTruthy();
-        expect(r.errors.street).toBeUndefined();
+        expect(r.errors.street).toBeTruthy();
+        expect(r.errors.zip).toBeTruthy();
       }
     });
   });
 
   it("a sucursal y el retiro siguen funcionando", async () => {
     await prod(() => {
-      expect(validateShipping({ ...valid, method: "branch", province: "Santa Fe", branch: "Rosario Centro" }).ok).toBe(true);
+      expect(validateShipping({ ...valid, method: "branch", province: "Santa Fe" }).ok).toBe(true);
       expect(validateShipping({ ...valid, method: "pickup" }).ok).toBe(true);
     });
   });

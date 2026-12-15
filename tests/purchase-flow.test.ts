@@ -262,7 +262,7 @@ describe("stock", () => {
       expect(mails()[0].text).not.toContain("ENVÍO A DOMICILIO");
     });
 
-    const BRANCH = { method: "branch", province: "Santa Fe", branch: "Sucursal Rosario Centro", street: "", number: "", floor: "", city: "", zip: "" };
+    const BRANCH = { method: "branch", province: "Santa Fe", street: "San Martín", number: "123", floor: "", city: "Rosario", zip: "2000" };
 
     it("a sucursal sin tarifa cargada no se vende (y no se reserva stock)", async () => {
       const { BRANCH_RATES } = await import("@/lib/shippingCost");
@@ -277,13 +277,13 @@ describe("stock", () => {
       }
     });
 
-    it("a sucursal sin sucursal elegida se rechaza antes de reservar", async () => {
-      const res = await buy({ shipping: { ...BRANCH, branch: "" } });
+    it("a sucursal sin dirección se rechaza antes de reservar", async () => {
+      const res = await buy({ shipping: { ...BRANCH, street: "", city: "" } });
       expect(res.status).toBe(422);
       expect(await orders()).toHaveLength(0);
     });
 
-    it("a sucursal, llevando 2 prendas o más: se vende gratis y el mail trae la sucursal, la provincia y el celular", async () => {
+    it("a sucursal, llevando 2 prendas o más: se vende gratis y el mail trae la dirección, la provincia y el celular", async () => {
       await pg.exec("update stock set qty = 500 where size = 'L'");
       const res = await buy({ items: lines(11), shipping: BRANCH });
       expect(res.status).toBe(200);
@@ -291,7 +291,7 @@ describe("stock", () => {
       approve(1, order.id);
       await notify(1);
       const text = mails()[0].text;
-      for (const dato of ["ENVÍO A SUCURSAL DE CORREO ARGENTINO", "Provincia: Santa Fe", "Sucursal de destino: Sucursal Rosario Centro", "Cód. área (sin 0): 351", "Celular: 5551234", "Ana Pérez"]) {
+      for (const dato of ["ENVÍO A SUCURSAL DE CORREO ARGENTINO", "Provincia: Santa Fe", "MÁS CERCANA", "Dirección del comprador: San Martín 123", "CP: 2000", "Cód. área (sin 0): 351", "Celular: 5551234", "Ana Pérez"]) {
         expect(text, dato).toContain(dato);
       }
       expect(text).not.toContain("ENVÍO A DOMICILIO");
@@ -866,18 +866,19 @@ describe("mails al comprador", () => {
     expect(text).not.toContain("Plazos:");
   });
 
-  it("a sucursal el mail dice la sucursal elegida", async () => {
+  it("a sucursal el mail dice la dirección y la sucursal más cercana", async () => {
     await pg.exec("update stock set qty = 500 where size = 'L'");
     const res = await buy({
       items: Array.from({ length: 11 }, () => ({ slug: "producto-01", color: "Negro", size: "L", qty: 10 })),
-      shipping: { method: "branch", province: "Santa Fe", branch: "Sucursal Rosario Centro", street: "", number: "", floor: "", city: "", zip: "" },
+      shipping: { method: "branch", province: "Santa Fe", street: "San Martín", number: "123", floor: "", city: "Rosario", zip: "2000" },
     });
     expect(res.status).toBe(200);
     const [order] = await orders();
     approve(1, order.id, 110000);
     await notify(1);
-    expect(toBuyer()[0].text).toContain("Envío a sucursal de Correo Argentino");
-    expect(toBuyer()[0].text).toContain("Sucursal Rosario Centro (Santa Fe)");
+    expect(toBuyer()[0].text).toContain("sucursal de Correo Argentino más cercana");
+    expect(toBuyer()[0].text).toContain("San Martín 123");
+    expect(toBuyer()[0].text).toContain("Rosario, Santa Fe (CP 2000)");
   });
 
   it("un mail caído NO rompe la venta aunque falle el del comprador", async () => {

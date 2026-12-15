@@ -24,9 +24,9 @@ async function itemLines(items: OrderLine[]): Promise<string[]> {
 
 function deliveryLines(s: Partial<Shipping>): string[] {
   if (s.method === "pickup") return ["Retiro en Córdoba:", `  Escribinos por Instagram (@${SOCIAL.instagram.user}) con tu número de pedido y coordinamos el día y el lugar.`];
-  if (s.method === "branch") return ["Envío a sucursal de Correo Argentino:", `  ${s.branch ?? "-"} (${s.province ?? "-"})`];
   const address = `${s.street ?? ""} ${s.number ?? ""}${s.floor ? `, ${s.floor}` : ""}`.trim();
-  return ["Envío a domicilio:", `  ${address || "-"}`, `  ${s.city ?? "-"}, ${s.province ?? "-"} (CP ${s.zip ?? "-"})`];
+  const title = s.method === "branch" ? "Envío a la sucursal de Correo Argentino más cercana a:" : "Envío a domicilio:";
+  return [title, `  ${address || "-"}`, `  ${s.city ?? "-"}, ${s.province ?? "-"} (CP ${s.zip ?? "-"})`];
 }
 
 function timesLines(s: Partial<Shipping>): string[] {
@@ -58,6 +58,7 @@ export async function sendBuyerPaid(input: { orderId: string; items: OrderLine[]
       hello(s),
       "",
       "Recibimos tu pago, gracias por comprar en BYSLF. Tu pedido está confirmado.",
+      "Te contactaremos próximamente para informarte sobre tu pedido.",
       "",
       `Pedido: ${orderCode(input.orderId)}`,
       "",
@@ -90,6 +91,7 @@ export async function sendBuyerTransfer(input: { orderId: string; items: OrderLi
       "",
       "Recibimos tu aviso de transferencia. Vamos a verificar que la plata se acredite y te confirmamos el pedido.",
       "Tu pedido todavía NO está confirmado: se confirma cuando comprobamos que la transferencia llegó.",
+      "Te contactaremos próximamente para informarte sobre tu pedido.",
       "",
       `Pedido: ${code}`,
       "",

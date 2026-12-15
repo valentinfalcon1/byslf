@@ -381,28 +381,27 @@ describe("pago por transferencia", () => {
 });
 
 describe("envío a sucursal de Correo Argentino", () => {
-  const BRANCH = { name: "Ana", lastname: "Pérez", email: "ana@mail.com", areaCode: "351", phone: "5551234", province: "Santa Fe", branch: "Sucursal Rosario Centro" };
+  const BRANCH = { name: "Ana", lastname: "Pérez", email: "ana@mail.com", areaCode: "351", phone: "5551234", province: "Santa Fe", street: "San Martín", number: "123", city: "Rosario", zip: "2000" };
   const chooseBranch = () => fireEvent.click(screen.getByLabelText(/Envío a sucursal/i));
 
-  it("muestra provincia y sucursal de destino, y oculta la dirección", () => {
+  it("pide la dirección del comprador (no la sucursal)", () => {
     renderForm();
     chooseBranch();
-    expect(document.getElementById("branch")).not.toBeNull();
-    expect(document.getElementById("province")).not.toBeNull();
-    expect(document.getElementById("street")).toBeNull();
-    expect(document.getElementById("zip")).toBeNull();
+    expect(document.getElementById("branch")).toBeNull();
+    for (const id of ["street", "number", "city", "zip", "province"]) expect(document.getElementById(id), id).not.toBeNull();
+    expect(screen.getByText(/sucursal de Correo Argentino más cercana/i)).toBeTruthy();
   });
 
-  it("vacío: marca provincia y sucursal como obligatorias", () => {
+  it("vacío: marca la dirección como obligatoria", () => {
     renderForm();
     chooseBranch();
     acceptTerms();
     submit();
-    for (const id of ["province", "branch"]) expect(field(id).getAttribute("aria-invalid"), id).toBe("true");
+    for (const id of ["street", "number", "city", "zip", "province"]) expect(field(id).getAttribute("aria-invalid"), id).toBe("true");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("se manda method: branch con la sucursal elegida", async () => {
+  it("se manda method: branch con la dirección", async () => {
     fetchMock.mockResolvedValue(Response.json({ url: "https://www.mercadopago.com.ar/checkout/v1/redirect?pref_id=1" }));
     renderForm();
     chooseBranch();
@@ -411,7 +410,7 @@ describe("envío a sucursal de Correo Argentino", () => {
     submit();
     await waitFor(() => expect(goTo).toHaveBeenCalled());
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
-    expect(body.shipping).toMatchObject({ method: "branch", province: "Santa Fe", branch: "Sucursal Rosario Centro", areaCode: "351", phone: "5551234" });
+    expect(body.shipping).toMatchObject({ method: "branch", province: "Santa Fe", street: "San Martín", number: "123", city: "Rosario", zip: "2000", areaCode: "351", phone: "5551234" });
   });
 
   it("sin tarifa para esa provincia avisa que no se envía todavía", async () => {
@@ -428,7 +427,7 @@ describe("envío a sucursal de Correo Argentino", () => {
     }
   });
 
-  it("volver a domicilio vuelve a pedir la dirección", () => {
+  it("volver a domicilio sigue pidiendo la dirección", () => {
     renderForm();
     chooseBranch();
     fireEvent.click(screen.getByLabelText(/Envío a domicilio/i));
@@ -444,8 +443,8 @@ describe("envío a domicilio apagado (como en producción)", () => {
       renderForm();
       expect(screen.queryByLabelText(/Envío a domicilio/i)).toBeNull();
       expect((screen.getByLabelText(/Envío a sucursal/i) as HTMLInputElement).checked).toBe(true);
-      expect(document.getElementById("street")).toBeNull();
-      expect(document.getElementById("branch")).not.toBeNull();
+      expect(document.getElementById("street")).not.toBeNull();
+      expect(document.getElementById("branch")).toBeNull();
     } finally {
       vi.unstubAllEnvs();
     }

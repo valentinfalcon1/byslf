@@ -21,8 +21,12 @@ export function shippingLines(s: Partial<Shipping>): string[] {
   if (s.method === "branch") {
     return [
       "ENVÍO A SUCURSAL DE CORREO ARGENTINO (Tipo de entrega: Entrega en Sucursal):",
+      "  >> Hay que enviarlo a la sucursal de Correo Argentino MÁS CERCANA a esta dirección.",
       `  Provincia: ${v(s.province)}`,
-      `  Sucursal de destino: ${v(s.branch)}`,
+      `  Localidad: ${v(s.city)}`,
+      `  Dirección del comprador: ${`${s.street ?? ""} ${s.number ?? ""}${s.floor ? `, ${s.floor}` : ""}`.trim() || "-"}`,
+      `  CP: ${v(s.zip)}`,
+      ...(s.branch ? [`  Sucursal pedida: ${s.branch}`] : []),
       `  Observaciones: ${v(s.notes)}`,
       "",
       "Destinatario:",

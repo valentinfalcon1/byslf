@@ -56,7 +56,7 @@ export function CheckoutForm() {
 
   const setMethod = (m: DeliveryMethod) => {
     setForm((f) => ({ ...f, method: m }));
-    setErrors((x) => ({ ...x, street: undefined, number: undefined, city: undefined, province: undefined, zip: undefined, branch: undefined }));
+    setErrors((x) => ({ ...x, street: undefined, number: undefined, city: undefined, province: undefined, zip: undefined }));
   };
 
   const set = (k: keyof Shipping) => (e: { target: { value: string } }) => {
@@ -156,7 +156,7 @@ export function CheckoutForm() {
           <legend className="display mb-5 text-3xl">Cómo lo recibís</legend>
           {([
             ["delivery", "Envío a domicilio", `Gratis en Córdoba capital y llevando ${FREE_SHIPPING_MIN_ITEMS} prendas o más.`],
-            ["branch", "Envío a sucursal de Correo Argentino", `Lo retirás en la sucursal que elijas. Gratis llevando ${FREE_SHIPPING_MIN_ITEMS} prendas o más.`],
+            ["branch", "Envío a sucursal de Correo Argentino", `Ingresás tu dirección y lo mandamos a la sucursal más cercana. Gratis llevando ${FREE_SHIPPING_MIN_ITEMS} prendas o más.`],
             ["pickup", "Retiro en Córdoba", "Gratis."],
           ] as const).filter(([value]) => value !== "delivery" || homeDeliveryEnabled()).map(([value, title, hint]) => (
             <label key={value} className={`flex cursor-pointer items-start gap-3 rounded-btn border bg-surface p-4 ${form.method === value ? "border-paper" : "border-line"}`}>
@@ -174,30 +174,14 @@ export function CheckoutForm() {
             Si vas a retirar en persona, <span className="font-bold text-paper">escribinos por Instagram (@{SOCIAL.instagram.user})</span> con tu número de pedido y coordinamos el día y el lugar.
           </p>
         )}
-        {branch && (
-          <fieldset className="space-y-5">
-            <legend className="display mb-5 text-3xl">Sucursal de Correo Argentino</legend>
-            <Field id="province" label="Provincia" error={errors.province}>
-              <div className="relative">
-                <select {...props("province", "address-level1")} className={`${input} appearance-none pr-11`}>
-                  <option value="">Elegí una provincia</option>
-                  {PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
-                </select>
-                <ChevronDownIcon className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-star" />
-              </div>
-            </Field>
-            <Field id="branch" label="Sucursal de destino" error={errors.branch}>
-              <input {...props("branch")} placeholder="Ej. Sucursal Rosario Centro, Córdoba 721" className={input} />
-              <p className="label mt-2 text-[11px] text-star">Escribí el nombre o la dirección de la sucursal de Correo Argentino donde querés retirarlo.</p>
-            </Field>
-            <Field id="notes" label="Observaciones" optional error={errors.notes}>
-              <textarea {...props("notes")} rows={3} className={`${input} h-auto py-4`} />
-            </Field>
-          </fieldset>
-        )}
-        {home && (
+        {(home || branch) && (
         <fieldset className="space-y-5">
-          <legend className="display mb-5 text-3xl">Dirección de envío</legend>
+          <legend className="display mb-5 text-3xl">{branch ? "Tu dirección" : "Dirección de envío"}</legend>
+          {branch && (
+            <p className="label rounded-btn border border-line bg-surface p-4 text-star">
+              Ingresá tu dirección y te lo enviamos a la <span className="font-bold text-paper">sucursal de Correo Argentino más cercana</span>. Te avisamos cuál es cuando despachamos el pedido.
+            </p>
+          )}
           <div className="grid gap-5 sm:grid-cols-[1fr_8rem]">
             <Field id="street" label="Calle" error={errors.street}><input {...props("street", "address-line1")} className={input} /></Field>
             <Field id="number" label="Número" error={errors.number}><input {...props("number")} inputMode="numeric" className={input} /></Field>
@@ -216,7 +200,7 @@ export function CheckoutForm() {
               <ChevronDownIcon className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-star" />
             </div>
           </Field>
-          <Field id="notes" label="Indicaciones para el envío" optional error={errors.notes}>
+          <Field id="notes" label={branch ? "Observaciones" : "Indicaciones para el envío"} optional error={errors.notes}>
             <textarea {...props("notes")} rows={3} placeholder="Ej. timbre, horario, entre calles…" className={`${input} h-auto py-4`} />
           </Field>
         </fieldset>

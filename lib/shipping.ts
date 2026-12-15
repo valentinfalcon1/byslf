@@ -12,7 +12,7 @@ export type Shipping = {
   /** Celular sin código de área ni 15 (ej. 5551234). */
   phone: string;
   dni: string;
-  /** Sucursal de Correo Argentino de destino (solo con method = "branch"). */
+  /** Ya no se pide: con method = "branch" se usa la dirección y nosotros elegimos la sucursal más cercana. Queda por compatibilidad con pedidos viejos. */
   branch: string;
   street: string;
   number: string;
@@ -59,9 +59,9 @@ export function validateShipping(input: unknown): { ok: true; value: Shipping } 
   for (const k of Object.keys(MAX) as (keyof typeof MAX)[]) {
     const v = typeof raw[k] === "string" ? (raw[k] as string).trim() : "";
     value[k] = v;
-    // A domicilio se pide la dirección; a sucursal, la provincia y la sucursal; con retiro propio nada de eso
-    // (y si viene de más, solo se controla el largo).
-    const required = ALWAYS.includes(k) || (home && ADDRESS.includes(k)) || (branch && (k === "province" || k === "branch"));
+    // A domicilio y a sucursal se pide la dirección (a sucursal la usamos para elegir la sucursal más cercana);
+    // con retiro propio nada de eso (y si viene de más, solo se controla el largo).
+    const required = ALWAYS.includes(k) || ((home || branch) && ADDRESS.includes(k));
     if (v.length > MAX[k]) errors[k] = "Es demasiado largo.";
     else if (required && !v) errors[k] = "Completá este dato.";
   }
@@ -70,7 +70,7 @@ export function validateShipping(input: unknown): { ok: true; value: Shipping } 
   if (!errors.areaCode && !/^[1-9]\d{1,3}$/.test(value.areaCode)) errors.areaCode = "Código de área sin 0 (ej. 351).";
   if (!errors.phone && !/^\d{6,8}$/.test(value.phone.replace(/[\s-]/g, ""))) errors.phone = "Celular sin código de área ni 15 (ej. 5551234).";
   if (!errors.dni && value.dni && !/^\d{7,9}$/.test(value.dni.replace(/\./g, ""))) errors.dni = "Revisá el DNI (solo números).";
-  if (!errors.zip && (home || value.zip) &&!/^[A-Za-z]?\d{4}([A-Za-z]{3})?$/.test(value.zip)) errors.zip = "Código postal inválido (ej. 5000).";
+  if (!errors.zip && (home || branch || value.zip) && !/^[A-Za-z]?\d{4}([A-Za-z]{3})?$/.test(value.zip)) errors.zip = "Código postal inválido (ej. 5000).";
   if (!errors.province && (home || branch || value.province) &&!PROVINCES.includes(value.province)) errors.province = "Elegí una provincia.";
 
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value };
