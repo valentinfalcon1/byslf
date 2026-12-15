@@ -44,8 +44,8 @@ const BERMUDA_TALLES = { image: "/img/guia/bermuda.png", alt: "Tabla de talles d
 const img = (name: string) => `/img/products/${name}.jpg`;
 
 export const products: Product[] = [
-  { id: "p01", slug: "producto-01", name: "Byslf patch negra", category: "remeras", price: 45000, tag: "Drop 001", colors: NEGRO, sizes: SIZES, images: [img("byslf-patch-negra")], sizeGuide: REMERA_TALLES },
-  { id: "p02", slug: "producto-02", name: "Byslf patch gris topo", category: "remeras", price: 45000, tag: "Drop 001", colors: GRIS_TOPO, sizes: SIZES, images: [img("byslf-patch-gris-topo")], sizeGuide: REMERA_TALLES },
+  { id: "p01", slug: "producto-01", name: "Byslf patch negra", category: "remeras", price: 44500, tag: "Drop 001", colors: NEGRO, sizes: SIZES, images: [img("byslf-patch-negra")], sizeGuide: REMERA_TALLES },
+  { id: "p02", slug: "producto-02", name: "Byslf patch gris topo", category: "remeras", price: 44500, tag: "Drop 001", colors: GRIS_TOPO, sizes: SIZES, images: [img("byslf-patch-gris-topo")], sizeGuide: REMERA_TALLES },
   { id: "p03", slug: "producto-03", name: "Bermuda ID negra", category: "pantalones", price: 65000, tag: "Drop 001", colors: NEGRO, sizes: SIZES, images: [img("bermuda-id-negra")], sizeGuide: BERMUDA_TALLES },
 ];
 

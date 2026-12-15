@@ -939,8 +939,9 @@ describe("mails al comprador", () => {
 });
 
 describe("descuento por transferencia", () => {
-  it("transferPrice: 10% menos, redondeado al peso (los precios reales dan $40.500 y $58.500)", async () => {
+  it("transferPrice: 10% menos, redondeado al peso (los precios reales dan $40.000 (fijado a mano) y $58.500)", async () => {
     const { transferPrice } = await import("@/lib/transfer");
+    expect(transferPrice(44500)).toBe(40000); // fijado a mano (el 10% daría 40.050)
     expect(transferPrice(45000)).toBe(40500);
     expect(transferPrice(65000)).toBe(58500);
     expect(transferPrice(1005)).toBe(905); // 904,5 → 905

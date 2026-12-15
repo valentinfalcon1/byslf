@@ -3,6 +3,8 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { countdownText, daysUntil } from "@/lib/countdown";
+import { formatPrice } from "@/lib/format";
+import { transferPrice } from "@/lib/transfer";
 import { CloseIcon } from "./icons";
 import { Stars } from "./Stars";
 import { Tag } from "./Tag";
@@ -19,12 +21,15 @@ export function TeaserCard({
   image,
   index,
   dropDate,
+  price,
   open,
   onToggle,
 }: {
   image: string;
   index: number;
   dropDate: string | null;
+  /** Precio real a mostrar. Sin definir (o null) se muestra "$ ???". */
+  price?: number | null;
   open: boolean;
   onToggle: () => void;
 }) {
@@ -148,7 +153,8 @@ export function TeaserCard({
       <div className="mt-4 space-y-1">
         <h3 className="label font-bold text-paper">??? 0{index + 1}</h3>
         <p className="label text-star">Próximamente</p>
-        <p className="label font-bold text-paper">$ ???</p>
+        <p className="label font-bold text-paper">{price == null ? "$ ???" : formatPrice(price)}</p>
+        {price != null && <p className="label text-[11px] text-star">{formatPrice(transferPrice(price))} con transferencia</p>}
       </div>
     </article>
   );

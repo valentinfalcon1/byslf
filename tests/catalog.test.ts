@@ -7,7 +7,7 @@ describe("precio de prueba (DEV_TEST_PRICE)", () => {
   it("sin la variable, se usan los precios reales de lista (tarjeta)", async () => {
     vi.stubEnv("DEV_TEST_PRICE", "");
     const precios = Object.fromEntries((await getProducts()).map((p) => [p.slug, p.price]));
-    expect(precios).toEqual({ "producto-01": 45000, "producto-02": 45000, "producto-03": 65000 });
+    expect(precios).toEqual({ "producto-01": 44500, "producto-02": 44500, "producto-03": 65000 });
   });
 
   it("en desarrollo/pruebas pone el precio indicado", async () => {
@@ -18,12 +18,12 @@ describe("precio de prueba (DEV_TEST_PRICE)", () => {
   it("EN PRODUCCIÓN SE IGNORA POR COMPLETO (nadie puede comprar a precio de prueba)", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("DEV_TEST_PRICE", "1");
-    expect((await getProduct("producto-01"))?.price).toBe(45000);
-    expect((await getProducts()).map((p) => p.price)).toEqual([45000, 45000, 65000]);
+    expect((await getProduct("producto-01"))?.price).toBe(44500);
+    expect((await getProducts()).map((p) => p.price)).toEqual([44500, 44500, 65000]);
   });
 
   it.each(["abc", "-5", "0", "NaN"])("ignora valores inválidos (%s)", async (valor) => {
     vi.stubEnv("DEV_TEST_PRICE", valor);
-    expect((await getProduct("producto-01"))?.price).toBe(45000);
+    expect((await getProduct("producto-01"))?.price).toBe(44500);
   });
 });

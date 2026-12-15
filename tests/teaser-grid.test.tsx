@@ -29,6 +29,15 @@ describe("cards del drop", () => {
     expect(document.body.textContent).not.toMatch(/\$\s?\d/); // ningún precio con número
   });
 
+  it("con precios, cada card muestra el precio real y el de transferencia", () => {
+    render(<TeaserGrid images={IMAGES} dropDate="15.12" prices={[44500, 44500, 65000]} />);
+    const text = document.body.textContent!.replace(/\s/g, " ");
+    expect(text).toContain("44.500");
+    expect(text).toContain("40.000 con transferencia");
+    expect(text).toContain("58.500 con transferencia");
+    expect(screen.queryByText("$ ???")).toBeNull();
+  });
+
   it("el dorso cerrado es inalcanzable: inert y oculto para lectores de pantalla", () => {
     renderGrid();
     for (const n of [1, 2, 3]) {

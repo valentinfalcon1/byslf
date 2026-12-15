@@ -13,6 +13,8 @@ import { Reveal } from "@/components/Reveal";
 import { Spotlight } from "@/components/Spotlight";
 import { TeaserGrid } from "@/components/TeaserGrid";
 import { CATEGORIES, getProducts } from "@/data/products";
+import { formatPrice } from "@/lib/format";
+import { transferPrice } from "@/lib/transfer";
 import { DROP_DATE, LAUNCHED, LAUNCH_LABEL, PREVIEW, SHOP_VISIBLE } from "@/lib/site";
 
 // El lookbook se ve siempre, también con la tienda cerrada: muestra el estilo de la marca.
@@ -103,7 +105,7 @@ export default async function Home() {
             ))}
           </div>
         ) : PREVIEW ? (
-          /* Presentación: se ve la prenda pero el precio sigue oculto y no hay enlaces (no se entra a la tienda ni al detalle). */
+          /* Presentación: se ven la prenda y los precios, pero no hay enlaces (no se entra a la tienda ni al detalle). */
           <div className="mx-auto grid max-w-sm grid-cols-1 gap-6 sm:max-w-none sm:grid-cols-3 md:gap-8">
             {latest.map((p, i) => (
               <Reveal key={p.id} delay={i * 90}>
@@ -113,13 +115,14 @@ export default async function Home() {
                 <div className="mt-4 space-y-1">
                   <h3 className="label font-bold text-paper">{p.name}</h3>
                   <p className="label text-star">{CATEGORIES.find((c) => c.value === p.category)?.label ?? p.category}</p>
-                  <p className="label font-bold text-paper">$ ?</p>
+                  <p className="label font-bold text-paper">{formatPrice(p.price)}</p>
+                  {p.price !== null && <p className="label text-[11px] text-star">{formatPrice(transferPrice(p.price))} con transferencia</p>}
                 </div>
               </Reveal>
             ))}
           </div>
         ) : (
-          <TeaserGrid images={latest.map((p) => `/img/teaser/${p.slug}.jpg`)} dropDate={DROP_DATE} />
+          <TeaserGrid images={latest.map((p) => `/img/teaser/${p.slug}.jpg`)} prices={latest.map((p) => p.price)} dropDate={DROP_DATE} />
         )}
       </section>
 

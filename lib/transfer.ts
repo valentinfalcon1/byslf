@@ -5,8 +5,13 @@ import { SOCIAL } from "@/lib/site";
 /** Descuento por pagar con transferencia (en %). El precio de lista es el de tarjeta / Mercado Pago. */
 export const TRANSFER_DISCOUNT_PCT = 10;
 
-/** Precio con transferencia de un producto de precio `price` (redondeado al peso). */
-export const transferPrice = (price: number): number => Math.round((price * (100 - TRANSFER_DISCOUNT_PCT)) / 100);
+/** Precios con transferencia que se fijan a mano (precio de tarjeta → precio con transferencia), en vez del 10% exacto. */
+const TRANSFER_PRICE_OVERRIDES: Record<number, number> = {
+  44500: 40000, // remeras: el 10% daría $40.050; se cobra redondo
+};
+
+/** Precio con transferencia de un producto de precio `price`: el fijado a mano si existe; si no, el descuento redondeado al peso. */
+export const transferPrice = (price: number): number => TRANSFER_PRICE_OVERRIDES[price] ?? Math.round((price * (100 - TRANSFER_DISCOUNT_PCT)) / 100);
 
 /** Cuánto tiempo se le guarda el stock a quien elige pagar por transferencia. */
 export const TRANSFER_RESERVE_MINUTES = 24 * 60;
