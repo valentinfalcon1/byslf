@@ -50,7 +50,7 @@ const REMERA_MODELOS = "Tomás mide 1.84 y usa talle L. Micaela mide 1.58 y usa 
 const img = (name: string) => `/img/products/${name}.jpg`;
 
 export const products: Product[] = [
-  { id: "p01", slug: "producto-01", name: "Byslf patch negra", category: "remeras", price: 1, tag: "Drop 001", colors: NEGRO, sizes: SIZES, images: [img("byslf-patch-negra"), img("remeras-modelos")], sizeGuide: REMERA_TALLES, modelNote: REMERA_MODELOS, modelFocus: "50% 20%" },
+  { id: "p01", slug: "producto-01", name: "Byslf patch negra", category: "remeras", price: 10000, tag: "Drop 001", colors: NEGRO, sizes: SIZES, images: [img("byslf-patch-negra"), img("remeras-modelos")], sizeGuide: REMERA_TALLES, modelNote: REMERA_MODELOS, modelFocus: "50% 20%" },
   { id: "p02", slug: "producto-02", name: "Byslf patch gris topo", category: "remeras", price: 44500, tag: "Drop 001", colors: GRIS_TOPO, sizes: SIZES, images: [img("byslf-patch-gris-topo"), img("remeras-modelos")], sizeGuide: REMERA_TALLES, modelNote: REMERA_MODELOS, modelFocus: "50% 20%" },
   { id: "p03", slug: "producto-03", name: "Bermuda ID negra", category: "pantalones", price: 65000, tag: "Drop 001", colors: NEGRO, sizes: SIZES, images: [img("bermuda-id-negra"), img("bermuda-id-negra-modelos")], sizeGuide: BERMUDA_TALLES, modelNote: "Tomás mide 1.84 y usa talle M. Micaela mide 1.58 y usa talle S.", modelFocus: "50% 32%" },
 ];
