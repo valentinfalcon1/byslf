@@ -10,7 +10,7 @@ export default function Privacidad() {
     <LegalPage title="Política de privacidad">
       <LegalSection title="1. Quién es el responsable">
         <p>
-          El responsable del tratamiento de tus datos personales es <strong>{BUSINESS.legalName}</strong> (CUIT {BUSINESS.cuit}), titular de la marca {BUSINESS.brand},
+          El responsable del tratamiento de tus datos personales es <strong>{BUSINESS.brand}</strong>,
           con domicilio en {BUSINESS.address}. Contacto: {BUSINESS.email}.
         </p>
       </LegalSection>
