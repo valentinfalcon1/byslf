@@ -3,6 +3,7 @@ import { Archivo, Space_Mono } from "next/font/google";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CookieNotice } from "@/components/CookieNotice";
+import { MetaPixel } from "@/components/MetaPixel";
 import "./globals.css";
 
 const archivo = Archivo({
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <CartDrawer />
         </CartProvider>
         <CookieNotice />
+        <MetaPixel />
         <div className="grain" aria-hidden="true" />
       </body>
     </html>

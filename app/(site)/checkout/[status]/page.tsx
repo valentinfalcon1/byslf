@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Button } from "@/components/Button";
 import { ClearCartOnMount } from "@/components/cart/ClearCartOnMount";
 import { Stars } from "@/components/Stars";
+import { TrackPurchase } from "@/components/TrackEvent";
 
 export const metadata: Metadata = { title: "Tu compra", robots: { index: false } };
 
@@ -20,6 +21,7 @@ export default async function CheckoutResult({ params }: { params: Promise<{ sta
   return (
     <section className="container-x flex min-h-[60vh] flex-col items-center justify-center py-20 text-center">
       {status === "success" && <ClearCartOnMount />}
+      {status === "success" && <TrackPurchase />}
       <Stars className="text-xl text-star" />
       <h1 className="display mt-6 text-5xl md:text-7xl">{c.title}</h1>
       <p className="mt-6 max-w-[46ch] text-star">{c.body}</p>

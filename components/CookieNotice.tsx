@@ -2,31 +2,25 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { META_PIXEL_ID, readConsent, saveConsent } from "@/lib/metaPixel";
 import { Button } from "./Button";
 
-const KEY = "byslf-cookie-notice";
-
 /**
- * Aviso informativo: hoy el sitio solo usa almacenamiento necesario (carrito), sin analítica ni publicidad.
- * Si se suma analítica / píxeles, esto tiene que pasar a ser un pedido de consentimiento ANTES de activarlos.
+ * Aviso de cookies. Sin píxel configurado es solo informativo (el sitio usa almacenamiento necesario: carrito).
+ * Con el píxel de Meta configurado (NEXT_PUBLIC_META_PIXEL_ID) se pide consentimiento ANTES de activarlo:
+ * "Aceptar" lo carga; "Solo necesarias" no carga nada de Meta.
  */
 export function CookieNotice() {
   const [show, setShow] = useState(false);
 
   useEffect(() => {
-    try {
-      if (!localStorage.getItem(KEY)) setShow(true);
-    } catch {
-      setShow(true);
-    }
+    setShow(readConsent() === null);
   }, []);
 
   if (!show) return null;
 
-  function accept() {
-    try {
-      localStorage.setItem(KEY, "1");
-    } catch {}
+  function choose(v: "all" | "necessary") {
+    saveConsent(v);
     setShow(false);
   }
 
@@ -34,10 +28,15 @@ export function CookieNotice() {
     <div role="region" aria-label="Aviso de cookies" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface">
       <div className="container-x flex flex-col gap-4 py-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="label normal-case tracking-normal text-star">
-          Usamos almacenamiento local solo para recordar tu carrito. No usamos cookies de publicidad ni de seguimiento.{" "}
+          {META_PIXEL_ID
+            ? "Usamos almacenamiento local para recordar tu carrito y, si aceptás, cookies de Meta para medir y mejorar nuestra publicidad. "
+            : "Usamos almacenamiento local solo para recordar tu carrito. No usamos cookies de publicidad ni de seguimiento. "}
           <Link href="/legal/cookies" className="text-paper underline underline-offset-4">Más info</Link>
         </p>
-        <Button onClick={accept} ringOn="surface" className="shrink-0 self-start sm:self-auto">Entendido</Button>
+        <div className="flex shrink-0 gap-3 self-start sm:self-auto">
+          {META_PIXEL_ID && <Button onClick={() => choose("necessary")} variant="secondary" ringOn="surface">Solo necesarias</Button>}
+          <Button onClick={() => choose("all")} ringOn="surface">{META_PIXEL_ID ? "Aceptar" : "Entendido"}</Button>
+        </div>
       </div>
     </div>
   );

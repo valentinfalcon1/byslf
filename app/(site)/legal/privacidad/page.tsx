@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage, LegalSection } from "@/components/LegalPage";
 import { BUSINESS } from "@/lib/legal";
+import { META_PIXEL_ID } from "@/lib/metaPixel";
 
 export const metadata: Metadata = { title: "Política de privacidad" };
 
@@ -42,6 +43,7 @@ export default function Privacidad() {
           <li><strong>Mercado Pago</strong>, para procesar el pago.</li>
           <li><strong>Correo Argentino</strong>, para entregarte el pedido (reciben tu nombre, dirección y teléfono).</li>
           <li>Proveedores de infraestructura que nos prestan servicio de alojamiento, base de datos y envío de emails ({`[PROVEEDORES — ej. Supabase, Vercel, Resend]`}). Pueden almacenar datos en servidores ubicados fuera de Argentina ({`[PAÍS / REGIÓN]`}), lo que implica una transferencia internacional de datos.</li>
+          {META_PIXEL_ID && <li><strong>Meta (Facebook e Instagram)</strong>, solo si aceptás las cookies de publicidad: recibe datos de tu navegación en el sitio mediante su píxel. Ver la <Link href="/legal/cookies">Política de cookies</Link>.</li>}
           <li>Autoridades, cuando una norma o una orden judicial lo exija.</li>
         </ul>
       </LegalSection>

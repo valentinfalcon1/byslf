@@ -13,6 +13,8 @@ import { useCart } from "./cart/CartProvider";
 import { CloseIcon, MinusIcon, PlusIcon } from "./icons";
 import { SizeTable } from "./SizeTable";
 import { Tag } from "./Tag";
+import { TrackOnMount } from "./TrackEvent";
+import { track } from "@/lib/metaPixel";
 
 /** Descripción por categoría. Si falta, queda el placeholder (si una categoría no tiene texto). */
 const DESCRIPTIONS: Partial<Record<Product["category"], string>> = {
@@ -38,10 +40,12 @@ export function ProductDetail({ product }: { product: Product }) {
   function addToCart() {
     if (!size) return setMissingSize(true);
     add({ slug: product.slug, name: product.name, image: product.images[0], price: product.price, color: color.name, size });
+    if (product.price !== null) track("AddToCart", { value: product.price, currency: "ARS", content_type: "product", content_ids: [product.slug], content_name: product.name });
   }
 
   return (
     <div className="container-x grid gap-10 py-8 md:py-14 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+      {product.price !== null && <TrackOnMount event="ViewContent" params={{ value: product.price, currency: "ARS", content_type: "product", content_ids: [product.slug], content_name: product.name }} />}
       {/* Galería */}
       <div>
         <div className="relative aspect-square overflow-hidden rounded-img border border-line bg-surface">

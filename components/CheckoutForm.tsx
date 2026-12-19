@@ -3,6 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { PURCHASE_KEY } from "@/lib/metaPixel";
+import { TrackOnMount } from "./TrackEvent";
 import { formatPrice } from "@/lib/format";
 import { TRANSFER_DISCOUNT_PCT, transferPrice } from "@/lib/transfer";
 import { goTo } from "@/lib/navigate";
@@ -116,6 +118,10 @@ export function CheckoutForm() {
         return;
       }
       if (!res.ok || !data.url) throw new Error(data.error ?? "No pudimos iniciar el pago.");
+      try {
+        // Para informar la compra a Meta al volver de Mercado Pago (que no devuelve el monto).
+        if (total !== null) sessionStorage.setItem(PURCHASE_KEY, JSON.stringify({ value: total, contents: items.map((i) => ({ id: i.slug, quantity: i.qty })) }));
+      } catch {}
       goTo(data.url);
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "No pudimos iniciar el pago.");
@@ -137,6 +143,7 @@ export function CheckoutForm() {
 
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-12 lg:grid-cols-[1.3fr_1fr] lg:gap-16">
+      {subtotal !== null && <TrackOnMount event="InitiateCheckout" params={{ value: subtotal, currency: "ARS", num_items: items.reduce((n, i) => n + i.qty, 0), content_type: "product", content_ids: items.map((i) => i.slug) }} />}
       <div className="space-y-10">
         <fieldset className="space-y-5">
           <legend className="display mb-5 text-3xl">Tus datos</legend>
