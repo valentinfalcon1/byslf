@@ -30,7 +30,7 @@ export default async function TiendaPage({ searchParams }: { searchParams: Promi
           </nav>
           <h1 className="display mt-4 text-[clamp(4.5rem,18vw,12rem)]">Tienda</h1>
           <p className="label mt-4 text-slate-text">{products.length} productos</p>
-          <Logo variant="secondary" decorative className="pointer-events-none absolute bottom-6 right-4 hidden w-56 md:block lg:right-8 lg:w-72" />
+          <Logo variant="secondary" decorative className="pointer-events-none absolute right-4 top-1/2 hidden -translate-y-1/2 w-56 md:block lg:right-8 lg:w-72" />
         </div>
       </div>
       <Shop products={products} initialCat={initialCat} initialDrop={drop === "001"} />
