@@ -18,7 +18,7 @@ export function TrackOnMount({ event, params }: { event: string; params?: Record
 /** Al volver de un pago aprobado: informa la compra con lo que se guardó al ir a pagar. */
 export function TrackPurchase() {
   useEffect(() => {
-    let data: { value: number; contents: { id: string; quantity: number }[] } | null = null;
+    let data: { value: number; eventId?: string; contents: { id: string; quantity: number }[] } | null = null;
     try {
       const raw = sessionStorage.getItem(PURCHASE_KEY);
       if (raw) data = JSON.parse(raw);
@@ -26,7 +26,7 @@ export function TrackPurchase() {
     } catch {}
     if (!data || !(data.value > 0)) return;
     const t = setTimeout(
-      () => track("Purchase", { value: data!.value, currency: "ARS", content_type: "product", contents: data!.contents }),
+      () => track("Purchase", { value: data!.value, currency: "ARS", content_type: "product", contents: data!.contents }, data!.eventId),
       600,
     );
     return () => clearTimeout(t);

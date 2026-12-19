@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
-import { PURCHASE_KEY } from "@/lib/metaPixel";
+import { PURCHASE_KEY, purchaseMeta } from "@/lib/metaPixel";
 import { TrackOnMount } from "./TrackEvent";
 import { formatPrice } from "@/lib/format";
 import { TRANSFER_DISCOUNT_PCT, transferPrice } from "@/lib/transfer";
@@ -93,6 +93,7 @@ export function CheckoutForm() {
     }
     inFlight.current = true;
     setPaying(true);
+    const meta = purchaseMeta();
     try {
       const res = await fetch("/api/checkout", {
         method: "POST",
@@ -103,6 +104,7 @@ export function CheckoutForm() {
           shipping: check.value,
           acceptedTerms: terms,
           payment: pay,
+          meta,
         }),
       });
       const data = await res.json();
@@ -120,7 +122,7 @@ export function CheckoutForm() {
       if (!res.ok || !data.url) throw new Error(data.error ?? "No pudimos iniciar el pago.");
       try {
         // Para informar la compra a Meta al volver de Mercado Pago (que no devuelve el monto).
-        if (total !== null) sessionStorage.setItem(PURCHASE_KEY, JSON.stringify({ value: total, contents: items.map((i) => ({ id: i.slug, quantity: i.qty })) }));
+        if (total !== null) sessionStorage.setItem(PURCHASE_KEY, JSON.stringify({ value: total, eventId: meta?.eventId, contents: items.map((i) => ({ id: i.slug, quantity: i.qty })) }));
       } catch {}
       goTo(data.url);
     } catch (err) {

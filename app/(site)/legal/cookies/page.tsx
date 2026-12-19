@@ -26,7 +26,7 @@ export default function Cookies() {
           <p>
             Si tocás &ldquo;Aceptar&rdquo; en el aviso, cargamos el píxel de Meta (Facebook e Instagram). Meta recibe datos de tu navegación en este sitio (páginas que ves, productos que mirás o agregás al carrito,
             inicio y finalización de una compra con su monto) y puede guardar cookies en tu navegador. Lo usamos para medir nuestra publicidad y mostrar anuncios a personas interesadas en BYSLF.
-            Si elegís &ldquo;Solo necesarias&rdquo; no se carga. Podés cambiar de decisión borrando los datos del sitio en tu navegador: el aviso vuelve a aparecer.
+            Además, cuando completás una compra con Mercado Pago, desde nuestro servidor le informamos la compra a Meta (monto, productos y tus datos de contacto cifrados, no en texto legible) para medir los anuncios. Si elegís &ldquo;Solo necesarias&rdquo; no se carga el píxel y no le mandamos nada a Meta. Podés cambiar de decisión borrando los datos del sitio en tu navegador: el aviso vuelve a aparecer.
           </p>
         </LegalSection>
       )}

@@ -3,6 +3,7 @@ import type { Shipping } from "@/lib/shipping";
 import { getProduct } from "@/data/products";
 import { db } from "./db";
 import { sendBuyerPaid } from "./buyerMail";
+import { sendCapiPurchase, type MetaContext } from "./metaCapi";
 import { notifyOwner } from "./mail";
 import { shippingLines } from "./shippingText";
 import type { MpPayment } from "./mercadopago";
@@ -141,6 +142,13 @@ async function notifySale(payment: MpPayment, kind: "ok" | "review" | "duplicate
         total: payment.transaction_amount,
         shippingCost: Number(payment.metadata?.shipping_cost ?? 0),
         shipping: s,
+      });
+      // Meta (API de conversiones): solo si el comprador aceptó las cookies de publicidad. Nunca lanza.
+      await sendCapiPurchase({
+        ctx: (payment.metadata?.meta ?? null) as MetaContext | null,
+        value: Number(payment.transaction_amount),
+        shipping: s,
+        items: ((order?.items ?? []) as OrderLine[]).map((i) => ({ slug: i.slug, qty: i.qty })),
       });
     }
   } catch (e) {

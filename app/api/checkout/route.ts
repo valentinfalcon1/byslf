@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { getProduct } from "@/data/products";
+import { parseMetaContext } from "@/lib/server/metaCapi";
 import { createPreference, type PreferenceItem } from "@/lib/server/mercadopago";
 import { OutOfStockError, RESERVE_MINUTES, TooManyPendingError, releaseOrder, reserveOrder, type OrderLine } from "@/lib/server/orders";
 import { allow } from "@/lib/server/ratelimit";
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
 
   const parsed = await readJson(req);
   if ("error" in parsed) return parsed.error;
-  const body = (parsed.data && typeof parsed.data === "object" ? parsed.data : {}) as { items?: Line[]; shipping?: unknown; acceptedTerms?: unknown; payment?: unknown };
+  const body = (parsed.data && typeof parsed.data === "object" ? parsed.data : {}) as { items?: Line[]; shipping?: unknown; acceptedTerms?: unknown; payment?: unknown; meta?: unknown };
 
   const lines = body.items;
   if (!Array.isArray(lines) || lines.length === 0 || lines.length > 20) return json({ error: "Carrito inválido." }, 400);
@@ -106,7 +107,7 @@ export async function POST(req: Request) {
       items,
       orderId,
       siteUrl: siteUrl(),
-      metadata: { items: meta, shipping, shipping_cost: quote.cost },
+      metadata: { items: meta, shipping, shipping_cost: quote.cost, meta: parseMetaContext(body.meta, clientIp(req), req.headers.get("user-agent") ?? undefined) },
       expiresAt,
       payer: { name: shipping.name, lastname: shipping.lastname, email: shipping.email },
     });
