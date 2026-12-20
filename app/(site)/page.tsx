@@ -14,7 +14,7 @@ import { Spotlight } from "@/components/Spotlight";
 import { TeaserGrid } from "@/components/TeaserGrid";
 import { CATEGORIES, getProducts } from "@/data/products";
 import { formatPrice } from "@/lib/format";
-import { transferPrice } from "@/lib/transfer";
+import { INSTALLMENTS_LABEL, transferPrice } from "@/lib/transfer";
 import { DROP_DATE, LAUNCHED, LAUNCH_LABEL, PREVIEW, SHOP_VISIBLE } from "@/lib/site";
 
 // El lookbook se ve siempre, también con la tienda cerrada: muestra el estilo de la marca.
@@ -124,6 +124,7 @@ export default async function Home() {
                   <h3 className="label font-bold text-paper">{p.name}</h3>
                   <p className="label text-star">{CATEGORIES.find((c) => c.value === p.category)?.label ?? p.category}</p>
                   <p className="label font-bold text-paper">{formatPrice(p.price)}</p>
+                  {p.price !== null && <p className="label text-[11px] text-star">{INSTALLMENTS_LABEL}</p>}
                   {p.price !== null && <p className="label text-[11px] text-star">{formatPrice(transferPrice(p.price))} con transferencia</p>}
                 </div>
               </Reveal>

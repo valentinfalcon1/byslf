@@ -6,6 +6,7 @@ import { DROP_DATE, LAUNCHED, PREVIEW } from "@/lib/site";
 import { useCart } from "./cart/CartProvider";
 import { BagIcon, CloseIcon, MenuIcon, SearchIcon } from "./icons";
 import { Logo } from "./Logo";
+import { INSTALLMENTS_LABEL } from "@/lib/transfer";
 
 const NAV = LAUNCHED
   ? [
@@ -19,7 +20,7 @@ const NAV = LAUNCHED
     ];
 
 /** Mensajes de la cinta superior con la tienda abierta. */
-const TOP_MESSAGES = ["Envíos a toda Argentina", "Envíos gratis llevando 2 prendas o más"];
+const TOP_MESSAGES = ["Envíos a toda Argentina", "Envíos gratis llevando 2 prendas o más", INSTALLMENTS_LABEL];
 
 const iconBtn =
   "relative inline-flex h-11 w-11 items-center justify-center rounded-btn text-paper transition-colors hover:bg-surface";

@@ -11,6 +11,9 @@ const TRANSFER_PRICE_OVERRIDES: Record<number, number> = {
 };
 
 /** Precio con transferencia de un producto de precio `price`: el fijado a mano si existe; si no, el descuento redondeado al peso. */
+/** Cartel de cuotas (con tarjeta, vía Mercado Pago). Las cuotas sin interés se activan en la cuenta de Mercado Pago: si se desactivan, sacar este texto. */
+export const INSTALLMENTS_LABEL = "2 cuotas sin interés";
+
 export const transferPrice = (price: number): number => TRANSFER_PRICE_OVERRIDES[price] ?? Math.round((price * (100 - TRANSFER_DISCOUNT_PCT)) / 100);
 
 /** Cuánto tiempo se le guarda el stock a quien elige pagar por transferencia. */
